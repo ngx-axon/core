@@ -63,7 +63,7 @@
                 "input": "projects/axon-demo/public"
               },
               "README.md",
-              "LICENSE"
+              "LICENCE.md"
             ],
             "styles": ["projects/axon-demo/src/styles.scss"]
           },
