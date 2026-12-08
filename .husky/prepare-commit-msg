@@ -1,5 +1,8 @@
-# If the commit message is empty (standard git commit), trigger the wizard
+# If the commit message is empty (standard git commit), run commitizen only when a TTY is available
 if [ -z "$2" ]; then
-  exec < /dev/tty
-  npx cz --hook || true
+  if [ -t 0 ]; then
+    npx cz --hook || true
+  elif (exec < /dev/tty) 2>/dev/null; then
+    npx cz --hook < /dev/tty || true
+  fi
 fi
