@@ -3,6 +3,17 @@
 # Exit immediately on error
 set -e
 
+TEMP_FILES=(
+  "projects/axon/README.md"
+  "projects/axon/LICENCE.md"
+)
+
+cleanup() {
+  rm -f "${TEMP_FILES[@]}"
+}
+
+trap cleanup EXIT
+
 # 1. Grab the tag from the first command-line argument
 TAG=$1
 
@@ -56,6 +67,3 @@ echo "🚢 Publishing to npm..."
 npm publish --access public ## --provenance TODO re-enable --provenance once we have OIDC/Trusted Publishing configured for this headless environment
 
 echo "✅ Successfully deployed $TAG to npm!"
-
-rm projects/axon/README.md
-rm projects/axon/LICENCE.md
