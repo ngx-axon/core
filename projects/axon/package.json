@@ -1,12 +1,9 @@
 {
   "name": "@ngx-axon/core",
-  "version": "0.1.5",
-  "author": "Marco Buschini",
-  "license": "MIT",
-  "description": "The Neural Pathway for Angular State Management using Signals.",
+  "version": "1.0.0",
   "peerDependencies": {
-    "@angular/common": "^21.2.0",
-    "@angular/core": "^21.2.0"
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0"
   },
   "dependencies": {
     "tslib": "^2.3.0"
