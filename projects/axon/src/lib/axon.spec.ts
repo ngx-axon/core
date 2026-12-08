@@ -65,7 +65,7 @@ describe('Axon Library', () => {
     axon.go(State.Loading); // Hist: [Idle, Loading] (Index 1)
     axon.go(State.Error, (ctx) => ({ ...ctx, errorMessage: 'Fail' })); // Hist: [Idle, Loading, Error] (Index 2)
 
-    // This 4th push exceeds limit 3. 
+    // This 4th push exceeds limit 3.
     // New Hist: [Loading, Error, Idle] (Index 2)
     axon.go(State.Idle);
 
@@ -218,9 +218,81 @@ describe('Axon Library', () => {
 
     expect(incompleteAxon.state()).toBe(State.Error);
 
-    // 3. Now we are in 'Error'. 
+    // 3. Now we are in 'Error'.
     expect(incompleteAxon.can.Idle()).toBe(false);
     expect(incompleteAxon.go(State.Idle)).toBe(false);
+  });
+
+  // =========================================================================
+  // Edge Cases for History Limit Tests
+  // =========================================================================
+
+
+  describe('historyLimit Edge Cases', () => {
+    it('should clamp historyLimit of 0 to 1 and keep history and undo/redo safe', () => {
+      const zeroLimitAxon = Axon.create(State.Idle, { attempts: 0 }, graph, 0);
+
+      expect(zeroLimitAxon.historySize).toBe(1);
+      expect(zeroLimitAxon.canUndo()).toBe(false);
+      expect(zeroLimitAxon.canRedo()).toBe(false);
+
+      zeroLimitAxon.go(State.Loading, (ctx) => ({ ...ctx, attempts: 1 }));
+      expect(zeroLimitAxon.state()).toBe(State.Loading);
+      expect(zeroLimitAxon.context().attempts).toBe(1);
+      expect(zeroLimitAxon.historySize).toBe(1);
+      expect(zeroLimitAxon.canUndo()).toBe(false);
+      expect(zeroLimitAxon.canRedo()).toBe(false);
+
+      zeroLimitAxon.undo();
+      zeroLimitAxon.redo();
+      expect(zeroLimitAxon.state()).toBe(State.Loading);
+    });
+
+    it('should clamp negative historyLimit values to 1', () => {
+      const negativeLimitAxon = Axon.create(State.Idle, { attempts: 0 }, graph, {
+        historyLimit: -5
+      });
+
+      negativeLimitAxon.go(State.Loading);
+      negativeLimitAxon.go(State.Error);
+
+      expect(negativeLimitAxon.historySize).toBe(1);
+      expect(negativeLimitAxon.state()).toBe(State.Error);
+      expect(negativeLimitAxon.canUndo()).toBe(false);
+      expect(negativeLimitAxon.canRedo()).toBe(false);
+    });
+
+    it('should fall back to default limit (50) for NaN or non-finite historyLimit values', () => {
+      const nanAxon = Axon.create(State.Idle, { attempts: 0 }, graph, Number.NaN);
+      const infinityAxon = Axon.create(State.Idle, { attempts: 0 }, graph, {
+        historyLimit: Number.POSITIVE_INFINITY
+      });
+
+      for (let i = 0; i < 55; i++) {
+        nanAxon.go(State.Loading);
+        nanAxon.go(State.Idle);
+        infinityAxon.go(State.Loading);
+        infinityAxon.go(State.Idle);
+      }
+
+      expect(nanAxon.historySize).toBe(50);
+      expect(infinityAxon.historySize).toBe(50);
+    });
+
+    it('should floor fractional historyLimit values consistently', () => {
+      const fractionalAxon = Axon.create(State.Idle, { attempts: 0 }, graph, 2.9);
+
+      fractionalAxon.go(State.Loading); // [Idle, Loading] -> size 2
+      expect(fractionalAxon.historySize).toBe(2);
+
+      fractionalAxon.go(State.Error); // pruned to [Loading, Error] -> size 2
+      expect(fractionalAxon.historySize).toBe(2);
+      expect(fractionalAxon.canUndo()).toBe(true);
+
+      fractionalAxon.undo();
+      expect(fractionalAxon.state()).toBe(State.Loading);
+      expect(fractionalAxon.canUndo()).toBe(false);
+    });
   });
 
   // =========================================================================
@@ -358,6 +430,17 @@ describe('Axon Library', () => {
   // =========================================================================
 
   describe('Developer Experience & Debug Logging', () => {
+    it('should default debug to false when configureAxon sets debug to undefined', () => {
+      const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => { return; });
+
+      configureAxon({ debug: undefined });
+
+      const defaultAxon = Axon.create(State.Idle, { attempts: 0 }, graph);
+      defaultAxon.go(State.Loading);
+
+      expect(consoleSpy).not.toHaveBeenCalled();
+    });
+
     it('should not log transitions by default when debug is unconfigured', () => {
       const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => { return; });
 
@@ -440,6 +523,7 @@ describe('Axon Library', () => {
       limitedAxon.go(State.Idle);
 
       expect(limitedAxon.historySize).toBe(2);
+      expect(limitedAxon.canUndo()).toBe(true);
     });
 
     it('should suppress log output when ngDevMode is explicitly false (production mode)', () => {

@@ -36,7 +36,7 @@ export function resetAxonGlobalConfig(): void {
 export class Axon<S extends string | number, T> {
   private readonly _state: WritableSignal<{ readonly status: S; readonly context: T }>;
   private readonly _canGoCache = new Map<S, Signal<boolean>>();
-  
+
   // History is kept as a Readonly array to enforce immutable updates
   private _history: readonly { readonly status: S; readonly context: T }[] = [];
   private readonly _historyIndex = signal(0);
@@ -65,12 +65,12 @@ export class Axon<S extends string | number, T> {
     private graph: AxonGraph<S, T>,
     options?: number | AxonOptions
   ) {
-    if (typeof options === 'number') {
-      this.historyLimit = options;
-    } else {
-      this.historyLimit = options?.historyLimit ?? 50;
-      this._debug = options?.debug;
-      this._name = options?.name;
+    const rawLimit = typeof options === 'number' ? options : options?.historyLimit;
+    this.historyLimit = this.normalizeHistoryLimit(rawLimit);
+
+    if (typeof options === 'object' && options !== null) {
+      this._debug = options.debug;
+      this._name = options.name;
     }
 
     const initial = { status: this.initialState, context: this.initialContext };
@@ -120,13 +120,13 @@ export class Axon<S extends string | number, T> {
     }
 
     let canGoSignal = this._canGoCache.get(nextState);
-    
+
     if (!canGoSignal) {
       canGoSignal = computed(() => {
         if (this._isDestroyed()) return false;
         const { status, context } = this._state();
         const allowed = this.graph[status] ?? [];
-        
+
         return allowed.some((entry: AxonTransition<S, T>) => {
           if (typeof entry === 'object' && entry !== null) {
             return entry.to === nextState && entry.guard(context);
@@ -134,7 +134,7 @@ export class Axon<S extends string | number, T> {
           return entry === nextState;
         });
       });
-      
+
       this._canGoCache.set(nextState, canGoSignal);
     }
     return canGoSignal;
@@ -149,16 +149,16 @@ export class Axon<S extends string | number, T> {
       if (this.canGo(nextState)()) {
         const fromStatus = this._state().status;
         const current = this._state().context;
-        const newState = { 
-          status: nextState, 
-          context: updater ? updater(current) : current 
+        const newState = {
+          status: nextState,
+          context: updater ? updater(current) : current
         };
 
         const currentIndex = this._historyIndex();
-        
+
         // 1. Branching: If we are in the past, discard the "future"
-        let nextHistory = currentIndex < this._history.length - 1 
-          ? this._history.slice(0, currentIndex + 1) 
+        let nextHistory = currentIndex < this._history.length - 1
+          ? this._history.slice(0, currentIndex + 1)
           : this._history;
 
         // 2. Immutably add the new state
@@ -225,5 +225,12 @@ export class Axon<S extends string | number, T> {
       'color: #6b7280;',
       context
     );
+  }
+
+  private normalizeHistoryLimit(limit: number | undefined): number {
+    if (limit === undefined || !Number.isFinite(limit)) {
+      return 50;
+    }
+    return Math.max(1, Math.floor(limit));
   }
 }
