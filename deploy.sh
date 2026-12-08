@@ -44,11 +44,13 @@ npm ci
 echo "🏗️  Building Angular library..."
 npm run build:lib
 
-# 4. Navigate to build output
+# 4. Navigate to build output and ensure README and LICENCE are staged
 # Adjust this path if your build output location changes
 TARGET_DIR="dist/axon"
 
 if [ -d "$TARGET_DIR" ]; then
+  cp README.md "$TARGET_DIR/README.md"
+  cp LICENCE.md "$TARGET_DIR/LICENCE.md"
   cd "$TARGET_DIR"
 else
   echo "❌ Error: Build directory '$TARGET_DIR' not found. Check your Angular build config."
@@ -64,6 +66,6 @@ npm version "$VERSION" --no-git-tag-version --allow-same-version # TODO remove -
 # We use --provenance for the 2026 security standard.
 # Assumes OIDC/Trusted Publishing is configured for this headless environment.
 echo "🚢 Publishing to npm..."
-npm publish --access public ## --provenance TODO re-enable --provenance once we have OIDC/Trusted Publishing configured for this headless environment
+npm publish --access public --provenance ## --provenance TODO re-enable --provenance once we have OIDC/Trusted Publishing configured for this headless environment
 
 echo "✅ Successfully deployed $TAG to npm!"
