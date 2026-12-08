@@ -1,15 +1,10 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:base"],
+  "extends": ["config:recommended"],
   "packageRules": [
     {
       "matchPackageNames": ["typescript"],
-      "allowedVersions": "<6.0.0" 
-    },
-    {
-      "matchPackagePatterns": ["*"],
-      "groupName": "all dependencies",
-      "groupSlug": "all-dependencies"
+      "allowedVersions": "<7.0.0"
     }
   ]
 }

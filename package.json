@@ -1,6 +1,6 @@
 {
   "name": "@ngx-axon/core",
-  "version": "0.1.5",
+  "version": "1.0.0",
   "author": "Marco Buschini <marco.buschini@gmail.com>",
   "license": "MIT",
   "scripts": {
