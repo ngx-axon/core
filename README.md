@@ -13,14 +13,14 @@
 </p>
 
 <p align="center">
-  <a href="https://angular.dev"><img src="https://img.shields.io/badge/Angular-21.0%2B-dd0031?style=flat-square&logo=angular" alt="Angular Version"></a>
+  <a href="https://angular.dev"><img src="https://img.shields.io/badge/Angular-22.0%2B-dd0031?style=flat-square&logo=angular" alt="Angular Version"></a>
   <a href="https://angular.dev/guide/signals"><img src="https://img.shields.io/badge/Signals-Native-007acc?style=flat-square&logo=typescript" alt="Signals Native"></a>
   <a href="https://stackblitz.com/github/ngx-axon/core"><img src="https://img.shields.io/badge/Open%20in-StackBlitz-1389FD?style=flat-square&logo=stackblitz&logoColor=white" alt="StackBlitz"></a>
 </p>
 
 ---
 
-**Axon** is a lightweight, signal-native Finite State Machine (FSM) engineered for **Angular 21+**. It eliminates bloated state management patterns in favor of deterministic, mathematically predictable state pathways.
+**Axon** is a lightweight, signal-native Finite State Machine (FSM) engineered for **Angular 22+**. It eliminates bloated state management patterns in favor of deterministic, mathematically predictable state pathways.
 
 ---
 
@@ -69,7 +69,6 @@
 
 ```bash
 npm install @ngx-axon/core
-
 ```
 
 ---
@@ -94,7 +93,6 @@ export const fileGraph: AxonGraph<FileState, { progress: number }> = {
   [FileState.Error]: [FileState.Uploading, FileState.Idle],
   [FileState.Success]: [FileState.Idle]
 };
-
 ```
 
 ### 2. Initialize in your Component
@@ -118,24 +116,22 @@ export class UploaderComponent {
     }
   }
 }
-
 ```
 
 ### 3. Bind to the Reactive UI
 
 ```html
-<!-- The 'can' proxy reactively checks valid transitions -->
+<!-- The 'can' proxy returns a cached Signal<boolean> for each transition -->
 <button [disabled]="!axon.can.Uploading()" (click)="startUpload()">
   Start Upload
 </button>
 
 <p>Status: <strong>{{ axon.state() }}</strong></p>
-
 ```
 
 > [!TIP]
 > **How does `axon.can.Uploading()` work?**
-> The `can` property uses a JavaScript Proxy to map status transitions to cached Angular `Signal<boolean>` computations. It automatically evaluates state graph rules and logic guards without triggering unnecessary change detection cycles.
+> The `can` property uses a JavaScript Proxy to map status transitions to cached Angular `Signal<boolean>` computations (`axon.can.Uploading` is the signal; calling `axon.can.Uploading()` reads its current boolean value). It automatically evaluates state graph rules and logic guards without triggering unnecessary change detection cycles.
 
 ---
 
@@ -162,7 +158,6 @@ export const postGraph: AxonGraph<'Draft' | 'Published', PostContext> = {
     }
   ]
 };
-
 ```
 
 ---
@@ -186,14 +181,12 @@ const store = Axon.create(
 );
 
 store.go(OrderState.Processing);
-
 ```
 
 **Console Output:**
 
 ```text
 [ngx-axon: RowStore-101] Idle ──> Processing | Context: { orderId: 'ORD-101', total: 49.99 }
-
 ```
 
 #### Global Debug Configuration
@@ -205,7 +198,6 @@ import { environment } from '../environments/environment';
 if (!environment.production) {
   configureAxon({ debug: true });
 }
-
 ```
 
 > [!NOTE]
@@ -229,7 +221,6 @@ removeRow(id: string): void {
     this.rowMap.delete(id);
   }
 }
-
 ```
 
 ---
@@ -315,7 +306,6 @@ export class UserProfileComponent {
     );
   }
 }
-
 ```
 
 ---
@@ -378,7 +368,6 @@ export class OrderTableService {
     this.rows.clear();
   }
 }
-
 ```
 
 ---
@@ -469,7 +458,6 @@ export class CheckoutFormComponent {
     return new Promise((resolve) => setTimeout(resolve, 1000));
   }
 }
-
 ```
 
 ---
