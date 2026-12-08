@@ -13,14 +13,14 @@
 </p>
 
 <p align="center">
-  <a href="https://angular.dev"><img src="https://img.shields.io/badge/Angular-21.0%2B-dd0031?style=flat-square&logo=angular" alt="Angular Version"></a>
+  <a href="https://angular.dev"><img src="https://img.shields.io/badge/Angular-22.0%2B-dd0031?style=flat-square&logo=angular" alt="Angular Version"></a>
   <a href="https://angular.dev/guide/signals"><img src="https://img.shields.io/badge/Signals-Native-007acc?style=flat-square&logo=typescript" alt="Signals Native"></a>
   <a href="https://stackblitz.com/github/ngx-axon/core"><img src="https://img.shields.io/badge/Open%20in-StackBlitz-1389FD?style=flat-square&logo=stackblitz&logoColor=white" alt="StackBlitz"></a>
 </p>
 
 ---
 
-**Axon** is a lightweight, signal-native Finite State Machine (FSM) engineered for **Angular 21+**. It eliminates bloated state management patterns in favor of deterministic, mathematically predictable state pathways.
+**Axon** is a lightweight, signal-native Finite State Machine (FSM) engineered for **Angular 22+**. It eliminates bloated state management patterns in favor of deterministic, mathematically predictable state pathways.
 
 ---
 
@@ -55,13 +55,13 @@
 
 ## 📊 The Axon Edge (Comparison)
 
-| Feature | **ngx-axon** | **NgRx / Redux** | **XState** |
-| :--- | :--- | :--- | :--- |
-| **Learning Curve** | **Minutes** | Weeks | Days |
-| **Boilerplate** | **Ultra-Low** | High / Extreme | Moderate |
-| **Performance** | **$O(1)$ Signal Updates** | $O(n)$ Selector Checks | Event-Bus Overhead |
-| **Multi-Instance** | **Native** (`Axon.create()`) | Complex Factories | Complex Actor Model |
-| **Angular Integration** | **Native Signals & `DestroyRef`** | RxJS Adapters | Custom Wrappers |
+| Feature                 | **ngx-axon**                      | **NgRx / Redux**       | **XState**          |
+| :---------------------- | :-------------------------------- | :--------------------- | :------------------ |
+| **Learning Curve**      | **Minutes**                       | Weeks                  | Days                |
+| **Boilerplate**         | **Ultra-Low**                     | High / Extreme         | Moderate            |
+| **Performance**         | **$O(1)$ Signal Updates**         | $O(n)$ Selector Checks | Event-Bus Overhead  |
+| **Multi-Instance**      | **Native** (`Axon.create()`)      | Complex Factories      | Complex Actor Model |
+| **Angular Integration** | **Native Signals & `DestroyRef`** | RxJS Adapters          | Custom Wrappers     |
 
 ---
 
@@ -69,7 +69,6 @@
 
 ```bash
 npm install @ngx-axon/core
-
 ```
 
 ---
@@ -88,13 +87,12 @@ export enum FileState {
   Error = 'Error',
 }
 
-export const fileGraph: AxonGraph<FileState, number progress: { }> = {
+export const fileGraph: AxonGraph<FileState, { progress: number }> = {
   [FileState.Idle]: [FileState.Uploading],
   [FileState.Uploading]: [FileState.Success, FileState.Error],
   [FileState.Error]: [FileState.Uploading, FileState.Idle],
-  [FileState.Success]: [FileState.Idle]
+  [FileState.Success]: [FileState.Idle],
 };
-
 ```
 
 ### 2. Initialize in your Component
@@ -107,7 +105,7 @@ import { FileState, fileGraph } from './file.graph';
 @Component({
   selector: 'app-uploader',
   standalone: true,
-  templateUrl: './uploader.component.html'
+  templateUrl: './uploader.component.html',
 })
 export class UploaderComponent {
   readonly axon = Axon.create(FileState.Idle, { progress: 0 }, fileGraph);
@@ -118,19 +116,15 @@ export class UploaderComponent {
     }
   }
 }
-
 ```
 
 ### 3. Bind to the Reactive UI
 
 ```html
 <!-- The 'can' proxy reactively checks valid transitions -->
-<button [disabled]="!axon.can.Uploading()" (click)="startUpload()">
-  Start Upload
-</button>
+<button [disabled]="!axon.can.Uploading()" (click)="startUpload()">Start Upload</button>
 
 <p>Status: <strong>{{ axon.state() }}</strong></p>
-
 ```
 
 > [!TIP]
@@ -158,11 +152,10 @@ export const postGraph: AxonGraph<'Draft' | 'Published', PostContext> = {
     {
       to: 'Published',
       // Transition is allowed ONLY if content is non-empty
-      guard: (ctx) => ctx.content.trim().length > 0
-    }
-  ]
+      guard: (ctx) => ctx.content.trim().length > 0,
+    },
+  ],
 };
-
 ```
 
 ---
@@ -174,26 +167,19 @@ Axon includes built-in, color-coded transition tracing to help you visualize rea
 ```typescript
 import { Axon } from '@ngx-axon/core';
 
-const store = Axon.create(
-  OrderState.Idle,
-  { orderId: 'ORD-101', total: 49.99 },
-  orderGraph,
-  {
-    debug: true,          // Enables color-coded console logs
-    name: 'RowStore-101', // Custom identifier tag
-    historyLimit: 20      // Undo/redo stack boundary
-  }
-);
+const store = Axon.create(OrderState.Idle, { orderId: 'ORD-101', total: 49.99 }, orderGraph, {
+  debug: true, // Enables color-coded console logs
+  name: 'RowStore-101', // Custom identifier tag
+  historyLimit: 20, // Undo/redo stack boundary
+});
 
 store.go(OrderState.Processing);
-
 ```
 
 **Console Output:**
 
 ```text
 [ngx-axon: RowStore-101] Idle ──> Processing | Context: { orderId: 'ORD-101', total: 49.99 }
-
 ```
 
 #### Global Debug Configuration
@@ -205,7 +191,6 @@ import { environment } from '../environments/environment';
 if (!environment.production) {
   configureAxon({ debug: true });
 }
-
 ```
 
 > [!NOTE]
@@ -229,7 +214,6 @@ removeRow(id: string): void {
     this.rowMap.delete(id);
   }
 }
-
 ```
 
 ---
@@ -261,7 +245,7 @@ const apiGraph: AxonGraph<ApiState, FetchContext<User>> = {
   Idle: ['Loading'],
   Loading: ['Success', 'Error'],
   Error: ['Loading', 'Idle'],
-  Success: ['Loading', 'Idle']
+  Success: ['Loading', 'Idle'],
 };
 
 @Component({
@@ -281,21 +265,21 @@ const apiGraph: AxonGraph<ApiState, FetchContext<User>> = {
       <p class="error">{{ axon.context().error }}</p>
       <button (click)="fetchUser('123')">Retry</button>
     }
-  `
+  `,
 })
 export class UserProfileComponent {
   readonly axon = Axon.create<ApiState, FetchContext<User>>(
     'Idle',
     { data: null, error: null, attempts: 0 },
     apiGraph,
-    { name: 'UserProfileStore' }
+    { name: 'UserProfileStore' },
   );
 
   async fetchUser(userId: string): Promise<void> {
     const transitioned = this.axon.go('Loading', (ctx) => ({
       ...ctx,
       attempts: ctx.attempts + 1,
-      error: null
+      error: null,
     }));
 
     if (!transitioned) return; // Disallows concurrent duplicate calls
@@ -311,11 +295,10 @@ export class UserProfileComponent {
 
   private mockApiCall(id: string): Promise<User> {
     return new Promise((resolve) =>
-      setTimeout(() => resolve({ id, name: 'Alex Developer' }), 1000)
+      setTimeout(() => resolve({ id, name: 'Alex Developer' }), 1000),
     );
   }
 }
-
 ```
 
 ---
@@ -342,11 +325,11 @@ const rowGraph: AxonGraph<RowState, OrderRowContext> = {
     'Read',
     {
       to: 'Saving',
-      guard: (ctx) => ctx.quantity > 0 && ctx.price >= 0
-    }
+      guard: (ctx) => ctx.quantity > 0 && ctx.price >= 0,
+    },
   ],
   Saving: ['Read', 'Error'],
-  Error: ['Editing', 'Read']
+  Error: ['Editing', 'Read'],
 };
 
 export type RowAxon = Axon<RowState, OrderRowContext>;
@@ -357,7 +340,7 @@ export class OrderTableService {
 
   createRowStore(initial: OrderRowContext): RowAxon {
     const store = Axon.create<RowState, OrderRowContext>('Read', initial, rowGraph, {
-      name: `OrderRow-${initial.id}`
+      name: `OrderRow-${initial.id}`,
     });
     this.rows.set(initial.id, store);
     return store;
@@ -378,7 +361,6 @@ export class OrderTableService {
     this.rows.clear();
   }
 }
-
 ```
 
 ---
@@ -405,12 +387,12 @@ const checkoutGraph: AxonGraph<FormState, CheckoutContext> = {
     'Editing',
     {
       to: 'Submitting',
-      guard: (ctx) => ctx.agreeToTerms && ctx.email.includes('@')
-    }
+      guard: (ctx) => ctx.agreeToTerms && ctx.email.includes('@'),
+    },
   ],
   Submitting: ['Submitted', 'Error'],
   Error: ['Editing'],
-  Submitted: ['Pristine']
+  Submitted: ['Pristine'],
 };
 
 @Component({
@@ -420,7 +402,7 @@ const checkoutGraph: AxonGraph<FormState, CheckoutContext> = {
   template: `
     <form [formGroup]="form" (ngSubmit)="submitCheckout()">
       <input type="email" formControlName="email" (input)="onFieldChange()" placeholder="Email" />
-      
+
       <label>
         <input type="checkbox" formControlName="agreeToTerms" (change)="onFieldChange()" />
         I agree to terms
@@ -434,19 +416,25 @@ const checkoutGraph: AxonGraph<FormState, CheckoutContext> = {
         }
       </button>
     </form>
-  `
+  `,
 })
 export class CheckoutFormComponent {
   readonly form = new FormGroup({
-    email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
-    agreeToTerms: new FormControl(false, { nonNullable: true, validators: [Validators.requiredTrue] })
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email],
+    }),
+    agreeToTerms: new FormControl(false, {
+      nonNullable: true,
+      validators: [Validators.requiredTrue],
+    }),
   });
 
   readonly axon = Axon.create<FormState, CheckoutContext>(
     'Pristine',
     { email: '', agreeToTerms: false },
     checkoutGraph,
-    { name: 'CheckoutForm' }
+    { name: 'CheckoutForm' },
   );
 
   onFieldChange(): void {
@@ -469,7 +457,6 @@ export class CheckoutFormComponent {
     return new Promise((resolve) => setTimeout(resolve, 1000));
   }
 }
-
 ```
 
 ---
