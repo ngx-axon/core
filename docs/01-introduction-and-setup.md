@@ -1,10 +1,11 @@
-# Article 1: Introduction & Setup
+# ngx-axon/core Tutorial Part 1: Introduction & Setup
 
 ## Overview & Problem Solved
 
-`@ngx-axon/core` provides a finite state machine (FSM) API for Angular applications built around Angular signals (`signal` and `computed`). Instead of scattering boolean status flags across components or wiring heavy state containers for local workflows, consumers declare allowed state transitions and optional guards inside an `AxonGraph`, then read reactive signals for state (`state`), context (`context`), transition availability (`can` and `canGo()`), and undo/redo flags (`canUndo` and `canRedo`).
+`@ngx-axon/core` provides a finite state machine (FSM) API for Angular applications built around Angular signals (`signal` and `computed`).
+Instead of scattering boolean status flags across components or wiring heavy state containers for local workflows, consumers declare allowed state transitions and optional guards inside an `AxonGraph`, then read reactive signals for state (`state`), context (`context`), transition availability (`can` and `canGo()`), and undo/redo flags (`canUndo` and `canRedo`).
 
-This guide is written for Angular developers consuming `@ngx-axon/core` as a dependency without modifying the library's own source files under `projects/axon`.
+This guide is written for Angular developers consuming `@ngx-axon/core` as a dependency.
 
 ## Installation & Provider/Import Setup
 

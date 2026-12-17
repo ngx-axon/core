@@ -1,8 +1,8 @@
-# Article 3: State Composition — Release Readiness Agreement
+# ngx-axon/core Tutorial Part 3: State Composition &mdash; Release Readiness Agreement
 
 ## Scenario & Architecture
 
-A release gate component coordinates three independent `Axon` state machines—`testsMachine`, `securityMachine`, and `approvalMachine`—representing separate readiness checks (`Tests`, `Security`, and `ReleaseApproval`). A **Perform** button (`Publish Release`) becomes active only when all three machines reach `'Ready'` (their agreement state).
+A release gate component coordinates three independent `Axon` state machines—`testsMachine`, `securityMachine`, and `approvalMachine`&mdash;representing separate readiness checks (`Tests`, `Security`, and `ReleaseApproval`). A **Perform** button (`Publish Release`) becomes active only when all three machines reach `'Ready'` (their agreement state).
 
 In this pattern, the consumer composes multiple machines cleanly without editing `@ngx-axon/core`:
 

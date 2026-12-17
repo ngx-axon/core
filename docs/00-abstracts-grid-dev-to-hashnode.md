@@ -1,4 +1,4 @@
-# 3×2 Abstracts Grid: Dev.to & Hashnode
+# DevRel &mdash; 3×2 Abstracts Grid: Dev.to & Hashnode
 
 This document defines the abstracts to use on each platform with their own tone of voice, as each platform uses a distinct voice suited to its community:
 

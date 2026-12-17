@@ -1,4 +1,4 @@
-# Article 2: Complex Real-World Example — Order Workflow & History
+# # ngx-axon/core Tutorial Part 2: Complex Real-World Example &mdash; Order Workflow & History
 
 ## Scenario & Architecture
 
@@ -15,8 +15,8 @@ The consumer component coordinates:
 
 ### Step 1: Define States, Context, and Graph
 
-* **Goal:** Declare the order states, order context fields, and allowed transitions.
-* **Angular & Library Mechanics:** `AxonGraph<OrderStatus, OrderContext>` types keys with `Partial<Record<S, readonly AxonTransition<S, T>[]>>` so terminal states map cleanly to `[]`.
+- **Goal:** Declare the order states, order context fields, and allowed transitions.
+- **Angular & Library Mechanics:** `AxonGraph<OrderStatus, OrderContext>` types keys with `Partial<Record<S, readonly AxonTransition<S, T>[]>>` so terminal states map cleanly to `[]`.
 
 ```typescript
 enum OrderStatus {
@@ -48,13 +48,14 @@ const orderGraph: AxonGraph<OrderStatus, OrderContext> = {
 
 ### Step 2: Instantiate `Axon` and Enable Debug Logging
 
-* **Goal:** Create the machine with initial state, context, transition graph, and history limit, and enable debug logging.
-* **Angular & Library Mechanics:** Passing a number (`10`) as the fourth argument sets `historyLimit` (clamped to at least `1`, defaulting to `50` when omitted or non-finite). `configureAxon({ debug: true })` enables console transition logging when `ngDevMode` is not `false`.
+- **Goal:** Create the machine with initial state, context, transition graph, and history limit, and enable debug logging.
+- **Angular & Library Mechanics:** Passing a number (`10`) as the fourth argument sets `historyLimit` (clamped to at least `1`, defaulting to `50` when omitted or non-finite). `configureAxon({ debug: true })` enables console transition logging when `ngDevMode` is not `false`.
 
 ```typescript
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Axon, AxonGraph, configureAxon } from '@ngx-axon/core';
+import { orderGraph, OrderContext, OrderStatus} from 'the file you saved the previous block in'
 
 @Component({
   selector: 'app-root',
@@ -65,11 +66,11 @@ import { Axon, AxonGraph, configureAxon } from '@ngx-axon/core';
   styleUrl: './app.scss',
 })
 export class App {
-  private readonly orderGraph = orderGraph;
+  private readonly orderGraph = orderGraph;  // Defined in the block above
 
   readonly order = Axon.create<OrderStatus, OrderContext>(
     OrderStatus.Draft,
-    { id: 'ORD-2026-99', customer: 'John Doe', total: 450.0, items: 3 },
+    { id: 'ORD-2026-99', customer: 'John Doe', total: 450.0, items: 3 } as OrderContext,
     this.orderGraph,
     10,
   );
@@ -81,8 +82,8 @@ export class App {
 
 ### Step 3: Wire Transitions, Context Updaters, and Undo/Redo
 
-* **Goal:** Connect component actions to `go()`, `undo()`, and `redo()`, and update context immutably when transitioning.
-* **Angular & Library Mechanics:** Passing an `updater: (current: T) => T` callback to `go(nextState, updater)` records `{ status, context }` snapshots in history. Calling `go()` after `undo()` discards redoable future entries, while `undo()` and `redo()` restore both `status` and `context`.
+- **Goal:** Connect component actions to `go()`, `undo()`, and `redo()`, and update context immutably when transitioning.
+- **Angular & Library Mechanics:** Passing an `updater: (current: T) => T` callback to `go(nextState, updater)` records `{ status, context }` snapshots in history. Calling `go()` after `undo()` discards redoable future entries, while `undo()` and `redo()` restore both `status` and `context`.
 
 ```typescript
   private transitionWithTimestamp(nextState: OrderStatus): void {
@@ -131,8 +132,8 @@ export class App {
 
 ### Step 4: Bind Signals in the Template
 
-* **Goal:** Disable invalid transition and history buttons, and render live order status, context fields, and workflow step count.
-* **Angular & Library Mechanics:** Calling signal getters inside an `OnPush` template registers reactive dependencies so the view updates when state, context, or transition checks change.
+- **Goal:** Disable invalid transition and history buttons, and render live order status, context fields, and workflow step count.
+- **Angular & Library Mechanics:** Calling signal getters inside an `OnPush` template registers reactive dependencies so the view updates when state, context, or transition checks change.
 
 ```html
 <button [disabled]="!order.canUndo()" (click)="undo()">Undo</button>
@@ -143,7 +144,7 @@ export class App {
 <p>Total Amount: {{ order.context().total | currency }}</p>
 
 @if (order.historySize > 1) {
-  <div>Step {{ order.historySize }} of workflow</div>
+<div>Step {{ order.historySize }} of workflow</div>
 }
 
 <button [disabled]="!order.can.Pending()" (click)="submit()">Submit for Approval</button>
@@ -151,25 +152,25 @@ export class App {
 <button [disabled]="!order.can.Shipped()" (click)="ship()">Ship Now</button>
 
 @if (order.state() === 'Shipped') {
-  <div>Order has been successfully dispatched!</div>
+<div>Order has been successfully dispatched!</div>
 }
 ```
 
 ## Edge Cases & Error Handling
 
-* **Blocked transitions:** Actions not permitted from the current state disable their buttons via `[disabled]="!order.can.<Target>()"` and return `false` from `go()`.
-* **History boundaries and branching:** Calling `undo()` at the oldest retained entry or `redo()` at the latest entry does nothing; calling `go()` after `undo()` clears redo history (`canRedo()` becomes `false`).
-* **Async or external failures:** If an external request or shipment step fails in your application service, transition to `Rejected` or `Cancelled` via `transitionWithTimestamp(...)` and keep `lastUpdatedAt` or error metadata in `OrderContext` so reviewers can undo back to the prior snapshot if needed.
+- **Blocked transitions:** Actions not permitted from the current state disable their buttons via `[disabled]="!order.can.<Target>()"` and return `false` from `go()`.
+- **History boundaries and branching:** Calling `undo()` at the oldest retained entry or `redo()` at the latest entry does nothing; calling `go()` after `undo()` clears redo history (`canRedo()` becomes `false`).
+- **Async or external failures:** If an external request or shipment step fails in your application service, transition to `Rejected` or `Cancelled` via `transitionWithTimestamp(...)` and keep `lastUpdatedAt` or error metadata in `OrderContext` so reviewers can undo back to the prior snapshot if needed.
 
 ## Integration Takeaways
 
-* Declaring transitions in `AxonGraph` and binding `[disabled]="!order.can.<State>()"` prevents invalid transitions in both code and UI.
-* History snapshots preserve both `status` and `context` across `undo()` and `redo()` up to `historyLimit`.
-* `configureAxon()` and `AxonOptions` (`debug`, `name`, `historyLimit`) support tracing and bounded history without altering library internals.
+- Declaring transitions in `AxonGraph` and binding `[disabled]="!order.can.<State>()"` prevents invalid transitions in both code and UI.
+- History snapshots preserve both `status` and `context` across `undo()` and `redo()` up to `historyLimit`.
+- `configureAxon()` and `AxonOptions` (`debug`, `name`, `historyLimit`) support tracing and bounded history without altering library internals.
 
 ---
 
 ## Navigation
 
-* Previous: [Article 1: Introduction & Setup](./01-introduction-and-setup.md)
-* Next: [Article 3: State Composition — Release Readiness Agreement](./03-state-composition-release-gate.md)
+- Previous: [Article 1: Introduction & Setup](./01-introduction-and-setup.md)
+- Next: [Article 3: State Composition — Release Readiness Agreement](./03-state-composition-release-gate.md)
