@@ -4,6 +4,8 @@ Welcome! If you are looking to build robust, deterministic, and predictable stat
 
 This article outlines how `@ngx-axon/core` solves common architectural friction points in Angular, followed by a step-by-step tutorial demonstrating everything from simple state transitions to advanced RxJS composition and memory management.
 
+For more detailed articles see [this series](./01-introduction-and-setup.md).
+
 ---
 
 ## Introduction: The Limits of the Competition
@@ -17,9 +19,9 @@ For years, state management in Angular has felt like a tug-of-war between two ex
 
 `@ngx-axon/core` acts as a specialized **neural pathway** for your components. Designed natively for modern Angular, it provides a lightweight, highly-optimized Finite State Machine (FSM) engine built directly on top of Angular Signals.
 
-* **Zero Boilerplate:** Avoid matching actions to reducers. State transitions are defined through declarative `AxonGraph` configurations.
-* **Native Signal Topology:** The state and context of the machine are exposed natively as read-only Angular Signals (`Signal<S>` and `Signal<T>`), along with reactive transition checks via `can` and `canGo()`. This ensures fast change detection updates without manual zone interventions or heavy stream subscriptions.
-* **Granular Reactivity & Time Travel:** It matches the atomic rendering model of modern zoneless Angular apps and includes built-in state history (`go()`, `undo()`, `redo()`, `canUndo`, `canRedo`, `historyLimit`), making it effective for component micro-interactions, checkout multi-step processes, and dashboard wizards.
+- **Zero Boilerplate:** Avoid matching actions to reducers. State transitions are defined through declarative `AxonGraph` configurations.
+- **Native Signal Topology:** The state and context of the machine are exposed natively as read-only Angular Signals (`Signal<S>` and `Signal<T>`), along with reactive transition checks via `can` and `canGo()`. This ensures fast change detection updates without manual zone interventions or heavy stream subscriptions.
+- **Granular Reactivity & Time Travel:** It matches the atomic rendering model of modern zoneless Angular apps and includes built-in state history (`go()`, `undo()`, `redo()`, `canUndo`, `canRedo`, `historyLimit`), making it effective for component micro-interactions, checkout multi-step processes, and dashboard wizards.
 
 ---
 
@@ -51,7 +53,7 @@ export class VideoPlayerService {
   private readonly playerMachine = Axon.create<PlayerState, undefined>(
     'paused',
     undefined,
-    this.graph
+    this.graph,
   );
 
   // Expose the state natively as an Angular Signal
@@ -105,7 +107,7 @@ export class CheckoutService {
   private readonly checkoutMachine = Axon.create<CheckoutState, CheckoutContext>(
     'cart',
     { itemCount: 0 },
-    this.checkoutGraph
+    this.checkoutGraph,
   );
 
   readonly step = this.checkoutMachine.state;
@@ -155,7 +157,7 @@ export class AuthStateMachineService {
     'loggedOut',
     { lastError: null },
     this.authGraph,
-    { name: 'AuthMachine', historyLimit: 25 }
+    { name: 'AuthMachine', historyLimit: 25 },
   );
 
   readonly status = this.authMachine.state;
@@ -241,15 +243,11 @@ export class FileUploaderComponent {
   readonly validationMachine = Axon.create<ValidationState, undefined>(
     'idle',
     undefined,
-    this.validationGraph
+    this.validationGraph,
   );
 
   // Low-level Machine 2: Network Multipart Uploader
-  readonly uploadMachine = Axon.create<UploadState, undefined>(
-    'idle',
-    undefined,
-    this.uploadGraph
-  );
+  readonly uploadMachine = Axon.create<UploadState, undefined>('idle', undefined, this.uploadGraph);
 
   // Convert lower-level Signal states into RxJS Observables
   private readonly validation$ = toObservable(this.validationMachine.state);
@@ -271,7 +269,7 @@ export class FileUploaderComponent {
         return 'TRANSACTION_SUCCESSFUL';
       }
       return 'SYSTEM_READY';
-    })
+    }),
   );
 
   // Stream the calculated value back into a clean, read-only UI Signal
@@ -289,12 +287,12 @@ Dynamic instantiation of micro-stores (e.g., individual store instances for tabl
 
 ### Automatic Teardown vs. Manual Teardown
 
-| Instantiation Context | Behavior | Cleanup Responsibility |
-| :--- | :--- | :--- |
-| **Component Field / Constructor** | `inject(DestroyRef, { optional: true })` hooks into the component's injector. | **Automatic**: Automatically calls `destroy()` when the component unmounts. |
-| **Directive / Pipe** | Binds to the directive or pipe injection scope. | **Automatic**: Teardown happens automatically on directive destruction. |
-| **Root/Singleton Service** | Binds to the root injector. | **Manual**: `DestroyRef` won't trigger until the app shuts down. Call `axon.destroy()` when items are removed. |
-| **Array/Collection (Data Tables)** | Instantiated lazily inside arrays, maps, or methods. | **Manual**: Outside injection context. Call `.destroy()` when removing/replacing dynamic items. |
+| Instantiation Context              | Behavior                                                                      | Cleanup Responsibility                                                                                         |
+| :--------------------------------- | :---------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------- |
+| **Component Field / Constructor**  | `inject(DestroyRef, { optional: true })` hooks into the component's injector. | **Automatic**: Automatically calls `destroy()` when the component unmounts.                                    |
+| **Directive / Pipe**               | Binds to the directive or pipe injection scope.                               | **Automatic**: Teardown happens automatically on directive destruction.                                        |
+| **Root/Singleton Service**         | Binds to the root injector.                                                   | **Manual**: `DestroyRef` won't trigger until the app shuts down. Call `axon.destroy()` when items are removed. |
+| **Array/Collection (Data Tables)** | Instantiated lazily inside arrays, maps, or methods.                          | **Manual**: Outside injection context. Call `.destroy()` when removing/replacing dynamic items.                |
 
 ### Best Practices for Row-Level State in Heavy Data Tables
 
